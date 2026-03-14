@@ -1,36 +1,236 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Task Management Frontend (Next.js)
 
-## Getting Started
+Frontend application for the Task Management system.
 
-First, run the development server:
+It includes:
+
+- Authentication pages (Signup, Login)
+- Role-aware dashboard (Manager, Developer, QA)
+- Task listing by status (To-Do, In Progress, Completed)
+- Task details panel with comments, assignees, and actions
+- Manager flows for create/edit/delete/assign/export/upload
+- Developer/QA flows for updating own task status
+
+## Tech Stack
+
+- Next.js 15 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS
+- js-cookie
+
+## Project Structure
+
+```text
+frontend/
+	src/
+		app/
+			(auth)/
+				login/page.tsx
+				signup/page.tsx
+			dashboard/
+				page.tsx
+				addTaskModal.tsx
+				editTaskModal.tsx
+			globals.css
+			layout.tsx
+			page.tsx
+```
+
+## Prerequisites
+
+- Node.js 18+
+- npm 9+
+- Backend API running (recommended on port 3002)
+
+## Environment Variables
+
+Create `frontend/.env.local`:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3002
+```
+
+Important:
+
+- This must point to backend, not frontend.
+- If backend runs elsewhere, update this value and restart frontend.
+
+## Install and Run
+
+```bash
+npm install
+```
+
+Development:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Production:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm run start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Available Scripts
 
-## Learn More
+- `npm run dev` - start local dev server
+- `npm run build` - create production build
+- `npm run start` - run production server
+- `npm run lint` - run ESLint
 
-To learn more about Next.js, take a look at the following resources:
+## Local URLs
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Default frontend URL: `http://localhost:3000`
+- If 3000 is busy, Next.js auto-selects another port (example: `3001`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Pages and Features
 
-## Deploy on Vercel
+### Authentication
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `/signup`
+	- Registers user
+	- Stores token and basic profile data in local storage/cookie
+- `/login`
+	- Logs in user
+	- Stores token and user identity in local storage/cookie
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Dashboard
+
+- `/dashboard`
+	- Shows logged-in user greeting
+	- Fetches manager tasks (`GET /task`) or user tasks (`GET /task/user`)
+	- Groups tasks by status
+	- Opens right-side detail panel on task click
+
+Detail panel capabilities:
+
+- View task details (`GET /task/id/:id`)
+- Add/list/view/edit/delete comments
+- Manager: add/remove assignees
+- Manager: edit/delete task
+- Manager: export task CSV
+- Manager: upload task images
+- Developer/QA: update own task status
+
+## Backend API Integration Map
+
+### User
+
+- `POST /user/signup`
+- `POST /user/login`
+- `GET /user` (manager helpers for assignment UI)
+
+### Task
+
+- `GET /task`
+- `GET /task/user`
+- `GET /task/id/:id`
+- `POST /task`
+- `PATCH /task/:id`
+- `DELETE /task/:id`
+- `PATCH /task/addUser/:taskId`
+- `PATCH /task/removeUser/:taskId`
+- `PATCH /task/update/:id`
+- `GET /task/export-csv/:id`
+- `POST /task/images`
+
+### Comments
+
+- `POST /comments`
+- `GET /comments?Field=taskId&Value=<taskId>`
+- `GET /comments/:id`
+- `PATCH /comments/:id`
+- `DELETE /comments/:id`
+
+## Authentication Storage
+
+Current implementation uses:
+
+- Cookie: `auth_token`
+- Local storage keys:
+	- `UserName`
+	- `Email`
+	- `Role`
+
+The dashboard uses these values for greeting and role-aware behavior.
+
+## Styling and Theme
+
+Current UI theme:
+
+- Light background, white cards
+- Amber/blue/indigo action accents
+- Rounded cards and subtle shadows
+- Clean and presentable dashboard sections
+
+## Docker Notes
+
+Root compose file maps:
+
+- Frontend host `3001` -> container `3000`
+
+If running via Docker Compose, open frontend on:
+
+```text
+http://localhost:3001
+```
+
+## Troubleshooting
+
+### 1) JSON parse error with HTML (`Unexpected token '<'`)
+
+Cause:
+
+- API call is hitting frontend URL instead of backend.
+
+Fix:
+
+- Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:3002`
+- Restart frontend dev server
+
+### 2) Hydration mismatch warning
+
+Possible causes:
+
+- Browser extension modifies DOM before React hydration
+- Dynamic values differ between server and client
+
+Quick check:
+
+- Test in incognito mode with extensions disabled
+
+### 3) Login/signup succeeds but dashboard name missing
+
+Fix:
+
+- Ensure login/signup response includes username
+- Verify local storage has `UserName`
+- Current dashboard already includes fallback from email if username is absent
+
+### 4) 401/403 API errors
+
+Fix:
+
+- Login again to refresh token
+- Verify role permissions for attempted action
+
+### 5) Frontend runs on unexpected port
+
+Cause:
+
+- Port 3000 already occupied
+
+Fix:
+
+- Use the URL printed by Next.js terminal (often `http://localhost:3001`)
+
+## Deployment Checklist
+
+- Set `NEXT_PUBLIC_API_BASE_URL` to deployed backend URL
+- Configure backend CORS `FRONTEND_URL` to deployed frontend origin
+- Use secure cookie strategy and HTTPS in production
+- Replace any development secrets

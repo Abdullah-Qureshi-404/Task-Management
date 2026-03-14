@@ -1,5 +1,27 @@
 import { useEffect, useState } from "react";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3002";
+
+interface Task {
+  _id: string;
+  title: string;
+  description: string;
+  status: string;
+  startDate: string;
+  endDate: string;
+  createdBy?: string;
+  assignedTo?: string[];
+}
+
+interface UpdateTaskBody {
+  title: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  assignedTo: string[];
+}
+
 export default function EditTask({
   token,
   taskId,
@@ -9,13 +31,8 @@ export default function EditTask({
   token?: string;
   taskId: string;
   onClose: () => void;
-  onTaskUpdate: (newTask: any) => void;
+  onTaskUpdate: (updatedTask: Task) => void;
 }) {
-  if (!token) {
-    console.error("No token found!");
-    return <p>No token provided. Please log in.</p>;
-  }
-
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -28,10 +45,12 @@ export default function EditTask({
 
   // Fetch task details
   useEffect(() => {
+    if (!token) return;
+
     const fetchTask = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3000/task/id/${taskId}`,
+          `${API_BASE_URL}/task/id/${taskId}`,
           {
             method: "GET",
             headers: { Authorization: `Bearer ${token}` },
@@ -63,6 +82,10 @@ export default function EditTask({
     fetchTask();
   }, [taskId, token]);
 
+  if (!token) {
+    return <p>No token provided. Please log in.</p>;
+  }
+
   // Handle text inputs
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -89,7 +112,7 @@ export default function EditTask({
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
 
-  const body: any = {
+  const body: UpdateTaskBody = {
     title: formData.title,
     description: formData.description,
     startDate: new Date(formData.startDate).toISOString(),
@@ -100,7 +123,7 @@ export default function EditTask({
 
 
     try {
-      const response = await fetch(`http://localhost:3000/task/${taskId}`, {
+      const response = await fetch(`${API_BASE_URL}/task/${taskId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

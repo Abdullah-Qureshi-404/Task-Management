@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3002";
+
 export default function Login() {
   const router = useRouter();
+  const [errorMessage, setErrorMessage] = useState("");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -19,16 +24,32 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setErrorMessage("");
     try {
-      const response = await fetch("http://localhost:3000/user/login", {
+      const response = await fetch(`${API_BASE_URL}/user/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-      if (!response.ok) {
-        throw new Error("Login Failed");
+
+      const rawBody = await response.text();
+      let data: any = null;
+      try {
+        data = rawBody ? JSON.parse(rawBody) : null;
+      } catch {
+        throw new Error(
+          "Login API returned non-JSON data. Please check NEXT_PUBLIC_API_BASE_URL and backend status."
+        );
       }
-      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data?.message ?? "Login Failed");
+      }
+
+      if (!data?.Data?.token) {
+        throw new Error("Login response is missing token");
+      }
+
       Cookies.set("auth_token", data.Data.token, {
         expires: 1,
         sameSite: "lax",
@@ -36,8 +57,11 @@ export default function Login() {
 
       localStorage.setItem("UserName", data.Data.username);
       localStorage.setItem("Email", data.Data.email);
+      localStorage.setItem("Role", data.Data.role);
       router.push("/dashboard");
     } catch (error) {
+      const message = error instanceof Error ? error.message : "Login failed";
+      setErrorMessage(message);
       console.log(error);
     }
   };
@@ -85,9 +109,15 @@ export default function Login() {
             Login
           </button>
 
+          {errorMessage ? (
+            <p className="text-sm text-red-600" role="alert">
+              {errorMessage}
+            </p>
+          ) : null}
+
           {/* Already have an account */}
           <div className="mt-4 text-center text-sm text-gray-600">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <a href="/signup" className="text-blue-600 hover:underline">
               Signup
             </a>

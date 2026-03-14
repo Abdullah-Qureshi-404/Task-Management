@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
  
-const protectedRoutes = ["/dashboard"];
-const publicRoutes = ["/login", "/signup"];
+const publicRoutes = ["/login", "/signup"]; 
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

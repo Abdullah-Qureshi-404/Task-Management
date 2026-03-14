@@ -1,0 +1,11 @@
+# Monorepo-wide ignores
+
+# Dependencies
+**/node_modules/
+
+# Environment files
+**/.env
+**/.env.*
+
+# Optional local env examples (uncomment if you also want to ignore these)
+# **/.env.example

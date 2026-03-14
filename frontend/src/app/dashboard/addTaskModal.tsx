@@ -1,13 +1,27 @@
 import { useState } from "react";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3002";
+
+interface Task {
+  _id: string;
+  title: string;
+  description: string;
+  status: string;
+  startDate: string;
+  endDate: string;
+  createdBy?: string;
+  assignedTo?: string[];
+}
+
 export default function AddTaskForm({
   token,
   onTaskAdded,
   onClose,
 }: {
   token?: string;
-  onTaskAdded: (newTask: any) => void;
-  onClose: () => void;  // optional
+  onTaskAdded: (newTask: Task) => void;
+  onClose: () => void;
 }) {
   const [formData, setFormData] = useState({
     title: "",
@@ -42,7 +56,7 @@ export default function AddTaskForm({
     };
 
     try {
-      const response = await fetch("http://localhost:3000/task", {
+      const response = await fetch(`${API_BASE_URL}/task`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

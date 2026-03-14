@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3002";
+
 export default function Signup() {
   const router = useRouter();
   const [formData, setFormData] = useState({
@@ -22,7 +26,7 @@ export default function Signup() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      const response = await fetch("http://localhost:3000/user/signup", {
+      const response = await fetch(`${API_BASE_URL}/user/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -34,6 +38,7 @@ export default function Signup() {
       console.log("Response: " , data)
       localStorage.setItem("UserName", data.data.username);
       localStorage.setItem("Email", data.data.email);
+      localStorage.setItem("Role", data.data.role);
       Cookies.set("auth_token", data.data.token, {
         expires: 1,
         sameSite: "lax",

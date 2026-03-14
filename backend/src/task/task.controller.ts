@@ -19,8 +19,6 @@ import {
   ApiConsumes,
   ApiOperation,
   ApiParam,
-  ApiProperty,
-  ApiPropertyOptional,
   ApiQuery,
   ApiResponse,
   ApiTags,
@@ -39,7 +37,7 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { Storage } from 'src/shared/imageUpload/imageUpload.services';
 import type { Response } from 'express';
 import { UploadImagesDto } from './dto';
-import { log } from 'console';
+
 
 @ApiTags('Tasks')
 @ApiBearerAuth('access-token')
@@ -111,7 +109,6 @@ export class TaskController {
   async findTaskById(@Param('id') id: string, @Res() res: Response) {
     try {
       const data = await this.taskService.findTaskById(id);
-       console.log("Raw data from service:", data); // step 2
       res.status(data.code).json({
         code: data.code,
         message: data.message,
